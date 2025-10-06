@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="theme-color" content="#232526">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Cobranza legal Logs 118</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐳</text></svg>">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐳 Cobranza legal DEV</h1>
+            <h5>Visor de logs</h5>
+            <div class="controls">
+                <label for="maxLines">Máximo líneas:</label>
+                <select id="maxLines">
+                    <option value="100" selected>100</option>
+                    <option value="500">500</option>
+                    <option value="1000">1000</option>
+                    <option value="2000">2000</option>
+                </select>
+                <button id="refreshContainers">🔄 Actualizar</button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <h3>Contenedores</h3>
+                <div id="containersList" class="containers-list">
+                    <div class="loading">Cargando contenedores...</div>
+                </div>
+            </div>
+
+            <div class="logs-panel">                <div class="logs-header">
+                    <h3 id="currentContainer">Selecciona un contenedor</h3>
+                    <div class="logs-controls">
+                        <div class="auto-scroll-toggle">
+                            <label class="toggle-container">
+                                <input type="checkbox" id="autoScrollToggle" checked>
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">Auto-scroll</span>
+                            </label>
+                        </div>
+                        <button id="clearLogs">🗑️ Limpiar</button>
+                        <button id="stopLogs">⏸️ Pausar</button>
+                        <button id="downloadLogs">📥 Logs Actuales</button>
+                        <button id="downloadFullLogs">📦 Logs Completos del contenedor</button>
+                    </div>
+                </div>
+                <div id="logsContainer" class="logs-container">
+                    <div class="no-logs">Selecciona un contenedor para ver sus logs</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para notificaciones -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span id="modalIcon" class="modal-icon">ℹ️</span>
+                <h3 id="modalTitle">Información</h3>
+                <span class="modal-close" id="modalClose">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p id="modalMessage">Mensaje aquí</p>
+            </div>
+            <div class="modal-footer">
+                <button id="modalButton" class="modal-btn">Entendido</button>
+            </div>
+        </div>
+    </div>    <script>
+        // Base path fijo de la aplicación para retrocompatibilidad
+        const basePath = '/monitoreo/logs';
+        window.basePath = basePath;
+        
+        console.log('🔍 HTML - Iniciando carga modular de la aplicación');
+        
+        // Cargar Socket.IO desde el path fijo
+        const socketScript = document.createElement('script');
+        socketScript.src = basePath + '/socket.io/socket.io.js';
+        socketScript.onload = function() {
+            console.log('✅ Socket.IO cargado desde:', socketScript.src);
+              // Cargar módulos en orden de dependencia
+            const modules = [
+                'js/config.js',
+                'js/utils.js',
+                'js/anti-loop.js',    // Nuevo módulo anti-loop
+                'js/ui-manager.js',
+                'js/log-manager.js',
+                'js/container-manager.js',
+                'js/socket-manager.js',
+                'js/download-manager.js',
+                'js/main.js'  // Este debe ser el último
+            ];
+            
+            loadModulesSequentially(modules, 0);
+        };
+        
+        socketScript.onerror = function() {
+            console.error('❌ Error cargando Socket.IO desde:', socketScript.src);
+        };
+        
+        // Función para cargar módulos secuencialmente
+        function loadModulesSequentially(modules, index) {
+            if (index >= modules.length) {
+                console.log('✅ Todos los módulos cargados correctamente');
+                return;
+            }
+            
+            const script = document.createElement('script');
+            script.src = modules[index];
+            script.onload = function() {
+                console.log('✅ Módulo cargado:', modules[index]);
+                loadModulesSequentially(modules, index + 1);
+            };
+            script.onerror = function() {
+                console.error('❌ Error cargando módulo:', modules[index]);
+            };
+            document.head.appendChild(script);
+        }
+        
+        document.head.appendChild(socketScript);
+    </script>
+</body>
+</html>
